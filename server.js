@@ -1,0 +1,32 @@
+const express=require('express'),{Pool}=require('pg'),path=require('path');
+const app=express(),seen=new Map();
+const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:3}):null;
+app.set('trust proxy',1);app.use(express.json({limit:'10kb'}));
+app.use(express.static(path.join(__dirname,'public')));
+// Table is created on first start; RLS on so the public Supabase REST API cannot touch it.
+const init=pool?pool.query(`create table if not exists feedback(id bigserial primary key,name text not null,message text not null,rating int,created_at timestamptz default now());alter table feedback enable row level security;`).catch(e=>console.error('db init:',e.message)):null;
+app.get('/api/feedback',async(q,r)=>{
+  if(!pool)return r.json([]);
+  try{await init;r.json((await pool.query('select name,message,rating,created_at from feedback order by id desc limit 50')).rows)}
+  catch(e){r.status(500).json({error:'Guestbook unavailable'})}
+});
+app.post('/api/feedback',async(q,r)=>{
+  if(!pool)return r.status(503).json({error:'Guestbook not configured'});
+  const n=String(q.body.name||'Guest').trim().slice(0,60)||'Guest',m=String(q.body.message||'').trim().slice(0,500),
+        s=parseInt(q.body.rating),g=s>=1&&s<=5?s:null;
+  if(m.length<2)return r.status(400).json({error:'Please write a message'});
+  if(Date.now()-(seen.get(q.ip)||0)<15000)return r.status(429).json({error:'Please wait a few seconds'});
+  seen.set(q.ip,Date.now());
+  try{await init;await pool.query('insert into feedback(name,message,rating) values($1,$2,$3)',[n,m,g]);r.json({ok:true})}
+  catch(e){r.status(500).json({error:'Could not save'})}
+});
+// Remote control: the phone (admin) sets the slide, displays follow over server-sent events
+const KEY=process.env.ADMIN_KEY||'920',subs=new Set();let state={i:0,at:0};
+const sendAll=()=>subs.forEach(r=>r.write(`data: ${JSON.stringify({i:state.i})}\n\n`));
+app.get('/api/slide',(q,r)=>r.json({i:state.i,live:Date.now()-state.at<7200000}));
+app.get('/api/events',(q,r)=>{r.set({'Content-Type':'text/event-stream','Cache-Control':'no-cache',Connection:'keep-alive','X-Accel-Buffering':'no'});r.flushHeaders();subs.add(r);
+ const t=setInterval(()=>r.write(':\n\n'),20000);q.on('close',()=>{clearInterval(t);subs.delete(r)})});
+app.get('/api/admin/check',(q,r)=>r.sendStatus(q.get('x-admin-key')===KEY?204:401));
+app.post('/api/slide',(q,r)=>{if(q.get('x-admin-key')!==KEY)return r.sendStatus(401);const i=parseInt(q.body.i);
+ if(!(i>=0&&i<100))return r.sendStatus(400);state={i,at:Date.now()};sendAll();r.json({i})});
+app.listen(process.env.PORT||3000,()=>console.log('HB-EXPO running'));
