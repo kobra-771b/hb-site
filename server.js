@@ -27,14 +27,17 @@ app.post('/api/feedback',async(q,r)=>{
   catch(e){r.status(500).json({error:'Could not save'})}
 });
 // Remote control: the phone (admin) sets the slide, displays follow over server-sent events
-const KEY=process.env.ADMIN_KEY||'920',subs=new Set();let state={i:0,at:0};
-const sendAll=()=>subs.forEach(r=>r.write(`data: ${JSON.stringify({i:state.i})}\n\n`));
-app.get('/api/slide',(q,r)=>r.json({i:state.i,live:Date.now()-state.at<7200000}));
+const KEY=process.env.ADMIN_KEY||'920',subs=new Set();let state={i:0,at:0,v:'slides'};
+const sendAll=()=>subs.forEach(r=>r.write(`data: ${JSON.stringify({i:state.i,v:state.v})}\n\n`));
+app.get('/api/slide',(q,r)=>r.json({i:state.i,v:state.v,live:Date.now()-state.at<7200000}));
 app.get('/api/events',(q,r)=>{r.set({'Content-Type':'text/event-stream','Cache-Control':'no-cache',Connection:'keep-alive','X-Accel-Buffering':'no'});r.flushHeaders();subs.add(r);
  const t=setInterval(()=>r.write(':\n\n'),20000);q.on('close',()=>{clearInterval(t);subs.delete(r)})});
 app.get('/api/admin/check',(q,r)=>r.sendStatus(q.get('x-admin-key')===KEY?204:401));
-app.post('/api/slide',(q,r)=>{if(q.get('x-admin-key')!==KEY)return r.sendStatus(401);const i=parseInt(q.body.i);
- if(!(i>=0&&i<100))return r.sendStatus(400);state={i,at:Date.now()};sendAll();r.json({i})});
+app.post('/api/slide',(q,r)=>{if(q.get('x-admin-key')!==KEY)return r.sendStatus(401);const i=q.body.i==null?state.i:parseInt(q.body.i),v=['slides','guestbook','model'].includes(q.body.v)?q.body.v:state.v;
+ if(!(i>=0&&i<100))return r.sendStatus(400);state={i,at:Date.now(),v};sendAll();r.json({i,v})});
+// Remote camera: admin sends orbit/zoom/focus/etc, the 3D display obeys
+app.post('/api/cam',(q,r)=>{if(q.get('x-admin-key')!==KEY)return r.sendStatus(401);const b=q.body||{},n=(x,m)=>Math.max(-m,Math.min(m,Number(x)||0)),c={a:String(b.a||'').slice(0,12),da:n(b.da,1),dp:n(b.dp,1),k:Math.max(.5,Math.min(2,Number(b.k)||1)),i:parseInt(b.i)||0,u:Math.max(0,Math.min(1,Number(b.u)||0))};
+ subs.forEach(s=>s.write('event: cam\ndata: '+JSON.stringify(c)+'\n\n'));r.sendStatus(204)});
 // Site config: one JSON document (text, theme, hidden parts, viewer, stations), kept in Postgres or data/config.json
 const fs=require('fs'),CF=path.join(__dirname,'data','config.json');let CFG={};try{CFG=JSON.parse(fs.readFileSync(CF,'utf8'))}catch{}
 if(pool)init.then(()=>pool.query('create table if not exists site_config(id int primary key,data jsonb not null);alter table site_config enable row level security')).then(()=>pool.query('select data from site_config where id=1')).then(r=>{if(r.rows[0])CFG=r.rows[0].data}).catch(e=>console.error('config load:',e.message));
