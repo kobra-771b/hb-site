@@ -10,6 +10,6 @@ try{await document.fonts.load('62px HB').catch(()=>{});const m=await import('/sc
   onTour(on){$('#tour').textContent=on?'Stop tour':'Start tour'},onFlow(on){$('#flow').textContent='Flow: '+(on?'on':'off')},
   onTime(u,auto){const h=6+12*u,k=pad(Math.floor(h))+':'+pad(Math.floor((h%1)*60));if(k!==last){last=k;$('#clock').textContent=k;$('#part').textContent=parts.find(p=>u<p[0])[1]}
    $('#mode').textContent=auto?'Auto sun':'Manual sun';$('#live').classList.toggle('off',!auto);$('#auto').classList.toggle('on',auto);if(auto)$('#sun').value=u*1000}});
- $('#tour').onclick=()=>V.tour();$('#flow').onclick=()=>V.flow();$('#city').onclick=()=>V.city();$('#reset').onclick=()=>V.reset();$('#auto').onclick=()=>V.auto(true);$('#sun').oninput=e=>V.setSun(e.target.value/1000);
+ $('#tour').onclick=()=>V.tour();$('#flow').onclick=()=>V.flow();$('#city').onclick=()=>V.city();$('#cine').onclick=()=>V.cinematic();$('#unfold').onclick=()=>V.unfold();$('#reset').onclick=()=>V.reset();$('#auto').onclick=()=>V.auto(true);$('#sun').oninput=e=>V.setSun(e.target.value/1000);
  addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.key.startsWith('Arrow'))return;if(e.key==='ArrowRight')V.focus((cur+1)%N);else if(e.key==='ArrowLeft')V.focus((cur<=0?N:cur)-1);else if(e.key==='Escape')V.clear();else if(e.key==='h')document.body.classList.toggle('chrome-off')})
 }catch(e){$('#v').textContent='The 3D view needs WebGL, which this browser does not provide.'}
