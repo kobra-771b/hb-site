@@ -21,7 +21,7 @@ export const LABELS=[
 ['Plastic Collection',-1.9,2,-3.5,-1.8,3.6,0,'Sorting and baling: PE, PP and PS are accepted; PVC and PET are rejected back to mechanical recycling.'],
 ['Landfill',-1.05,.5,-.2,-2.2,-.4,5.4,"Today's default is dumping, as at Deonar. Landfills risk fires and leach pollutants."],
 ['Heat & Energy',2.9,2.1,-.5,-.8,3.7,-1.6,'Pyrolysis gas can be burnt to self-heat the reactor; cleaned surplus can supply a community kitchen.'],
-['Pyrolysis Plant',4.1,1.8,-3,1.4,4,0,'A sealed, externally heated reactor cracks plastic at 400–550°C without oxygen.'],
+['Pyrolysis Plant',4.1,1.8,-3,1.4,4,0,'A sealed, externally heated reactor cracks plastic at 350–500°C without oxygen.'],
 ['Shredder',4.1,.8,-1.9,5,1.5,0,'Size reduction: small flakes heat evenly and feed reliably, improving yield.'],
 ['Condenser',6.4,.5,-3.4,3.4,4,0,'Hot vapours condense into pyrolysis oil and wax, while the lightest gases carry on as fuel gas.'],
 ['Byproducts',5.3,.55,-.8,4.2,.6,-.4,'Three product streams: pyrolysis oil, pyrolysis gas and char. The products add up to the feed.'],

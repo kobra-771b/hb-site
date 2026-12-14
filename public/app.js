@@ -6,7 +6,7 @@ function go(i){i=Math.max(0,Math.min(N-1,i));if(i===cur)return;const o=$('#s'+cu
  if(o){o.classList.remove('on');o.classList.add('out');setTimeout(()=>o.classList.remove('out'),360)}
  n.querySelector('.sb').scrollTop=0;n.classList.add('on');
  const u='/presentation/'+SLIDES[i].id;if(location.pathname!==u)history[cur<0?'replaceState':'pushState'](null,'',u+location.search);
- cur=i;document.title=SLIDES[i].n+' · HB-EXPO';
+ cur=i;document.title=SLIDES[i].n+' · HB-EXPO';{const c=SLIDES[i].c,r=document.documentElement.style;if(c){r.setProperty('--aq',c[0]);r.setProperty('--am',c[1])}}
  $('#count').textContent=`${i+1} / ${N}`;$('#bar i').style.width=(i+1)/N*100+'%';
  document.querySelectorAll('#list li').forEach((l,j)=>l.classList.toggle('on',j===i));
  $('#prev').disabled=i===0;$('#next').disabled=i===N-1;mountViewers()}

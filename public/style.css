@@ -112,3 +112,9 @@ body.mdl #v{position:fixed;inset:0;height:auto;min-height:0;border:0;border-radi
 .vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.42)),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.07'/></svg>")}
 body.cine::before,body.cine::after{content:"";position:fixed;left:0;right:0;height:9vh;background:#000;z-index:2;pointer-events:none}body.cine::before{top:0}body.cine::after{bottom:0}
 .pts{list-style:none;margin:0;padding:0;display:grid;gap:clamp(12px,2.2vh,22px);max-width:820px}.pts li{font-size:clamp(20px,2.7vw,32px);line-height:1.28;padding-left:.8em;border-left:3px solid var(--aq)}.pts b{color:var(--am);font-weight:700}
+/* slideshow: larger type, one colour theme per slide */
+.slide{font-size:clamp(18px,2.7vh,30px);padding:16px 30px;background:linear-gradient(150deg,color-mix(in srgb,var(--aq) 26%,#050d16),color-mix(in srgb,var(--am) 9%,#050d16) 80%);border-color:color-mix(in srgb,var(--aq) 45%,transparent)}
+.slide h2{font-size:clamp(34px,6.2vh,68px)}.slide h1{font-size:clamp(40px,9vh,92px)}
+.slide .sub{font-size:1.25em}.slide .kick{font-size:.85em}.slide .gv{font-size:2.3em}.slide .gl{font-size:1em}.slide .gt{padding:10px 18px;border-color:color-mix(in srgb,var(--aq) 40%,transparent)}.slide .glance{gap:14px;margin:8px 0 18px}
+.slide .team{font-size:1.5em}.slide .cap{font-size:.85em}
+.pts{gap:clamp(14px,2.8vh,30px);max-width:1000px}.pts li{font-size:clamp(24px,min(3.4vw,5.2vh),48px);line-height:1.22}
