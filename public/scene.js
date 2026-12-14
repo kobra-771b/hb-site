@@ -15,7 +15,7 @@ const wins=(g,cx,y0,fz,w,h,cols,rows)=>{const pw=Math.min(.3,w/cols*.55),ph=Math
 const bld=(g,w,h,d,c,x,z,cols,rows)=>{bx(g,w,h,d,c,x,0,z);bx(g,w+.12,.12,d+.12,0x4a4f5a,x,h,z);wins(g,x,.45,z+d/2+.02,w*.8,h-.8,cols,rows)};
 const car=c=>{const k=new THREE.Group();bx(k,.95,.2,.5,c,0,.08,0);bx(k,.5,.2,.44,c,-.05,.28,0);bx(k,.52,.09,.46,0x1a2a3a,-.05,.33,0);[[.3,.25],[.3,-.25],[-.3,.25],[-.3,-.25]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.08,14),MA(0x15171c));w.rotation.x=Math.PI/2;w.position.set(x,.11,z);k.add(w)});return k};
 // [text, anchor xyz, label offset xyz, description]
-const LABELS=[
+export const LABELS=[
 ['City',-6.4,3.1,-3.3,-3,1.6,0,'Households and businesses generate mixed waste. Source segregation decides how much plastic can be recovered.'],
 ['Segregation',-6.1,.95,.9,-3.6,.5,.8,'Green, blue and red bins keep recyclables in recycling. Only what recyclers reject moves on.'],
 ['Plastic Collection',-1.9,2,-3.5,-1.8,3.6,0,'Sorting and baling: PE, PP and PS are accepted; PVC and PET are rejected back to mechanical recycling.'],
@@ -27,7 +27,7 @@ const LABELS=[
 ['Byproducts',5.3,.55,-.8,4.2,.6,-.4,'Three product streams: pyrolysis oil, pyrolysis gas and char. The products add up to the feed.'],
 ['Refined Fuel',6.95,.9,-.1,3,-1.5,3,'Distillation and hydrotreating turn raw pyrolysis oil into diesel-range fuel.'],
 ['Shredded Plastic Flakes',2.9,.2,.5,1,-.4,4.8,'Shredded flakes are the clean, even feed that goes into the reactor.']];
-const TOUR=['City','Landfill','Segregation','Plastic Collection','Shredder','Shredded Plastic Flakes','Pyrolysis Plant','Heat & Energy','Condenser','Byproducts','Refined Fuel'].map(n=>LABELS.findIndex(l=>l[0]===n));
+export const TOUR=['City','Landfill','Segregation','Plastic Collection','Shredder','Shredded Plastic Flakes','Pyrolysis Plant','Heat & Energy','Condenser','Byproducts','Refined Fuel'].map(n=>LABELS.findIndex(l=>l[0]===n));
 export function buildModel(){seed=7;const m=new THREE.Group(),A=[];
 bx(m,.2,2.6,.2,0x59636e,-2.3,0,-5.6);bx(m,.2,2.6,.2,0x59636e,2.3,0,-5.6);bx(m,5.4,1.5,.12,0xffffff,0,2.5,-5.6);
 const sg=tex(640,160,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#0b2a55';x.textAlign='center';x.font='62px HB,system-ui,sans-serif';x.fillText('Plastic to Progress',320,86);x.font='34px HB,system-ui,sans-serif';x.fillText('Reduce   Recycle   Reuse',320,134)});face(m,5,1.25,sg,0,3.2,-5.53);
@@ -142,35 +142,42 @@ return{tick:t=>A.forEach(f=>f(t)),set(u){const e=Math.sin(Math.PI*u),az=-Math.co
  key.position.set(az*26,8+30*e,18);key.intensity=.6+2*e;key.color.copy(lerpC(0xffa56b,0xfff4e0,q));hemi.intensity=.35+.65*e;hemi.color.copy(lerpC(0x7a86b8,0xcfe6ff,e));rim.intensity=.3+.4*e;
  const wi=1.3*(1-Math.min(1,e*2.2));WG.emissiveIntensity=.15+wi;bms.forEach(b=>b.emissiveIntensity=wi);cm.emissive.copy(lerpC(0xffb899,0xffffff,q));cm.emissiveIntensity=.25+.25*e}}}
 
-export function mountViewer(el,full){
+export function mountViewer(el,full,opts={}){
+const OV=opts.overlay||el,ui=full&&opts.ui!==false,say=(k,...a)=>opts[k]&&opts[k](...a);
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;el.append(R.domElement);
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.1,700),home=full?[0,6,17]:[0,9,25];C.position.set(...home);
 const world=buildWorld(S),model=buildModel();S.add(model);
 const O=new OrbitControls(C,R.domElement);O.target.set(0,full?2.2:2,-2);O.enableDamping=true;O.enablePan=full;O.screenSpacePanning=false;O.minDistance=5;O.maxDistance=100;O.maxPolarAngle=1.5;O.autoRotate=!full;O.autoRotateSpeed=1.2;O.enableZoom=full;O.update();O.saveState();
 let tags=[],lines=[],lay,cap,tbtn,fbtn,abtn,slider,tour=-1,tmr,goalT,goalP,act=-1,hv=-1,auto=true,u=.03;
-const hide=()=>{act=-1;if(cap)cap.hidden=true},stop=()=>{if(tour<0)return;tour=-1;clearInterval(tmr);tbtn.textContent='Start tour'};
-const show=(i,pre)=>{act=i;const l=LABELS[i];goalT=new THREE.Vector3(l[1],Math.max(.5,l[2]*.6),l[3]);goalP=new THREE.Vector3(l[1]*.6,l[2]+4.6,l[3]+10.5);cap.textContent='';const h=document.createElement('div');h.className='th';h.textContent=pre+l[0];const p=document.createElement('p');p.textContent=l[7];cap.append(h,p);cap.hidden=false};
-if(full){lay=document.createElementNS('http://www.w3.org/2000/svg','svg');lay.setAttribute('class','ov');el.append(lay);
- LABELS.forEach((l,i)=>{const t=document.createElement('div');t.className='lb';t.textContent=l[0];t.onclick=()=>{stop();show(i,'')};t.onmouseenter=()=>hv=i;t.onmouseleave=()=>hv=-1;el.append(t);tags.push(t);const n=document.createElementNS(lay.namespaceURI,'line'),c=document.createElementNS(lay.namespaceURI,'circle');c.setAttribute('r',3);lay.append(n,c);lines.push([n,c])});
- cap=document.createElement('div');cap.className='tc';cap.hidden=true;el.append(cap);
- const bar=document.createElement('div');bar.className='vc';el.append(bar);const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;bar.append(b);return b};
- tbtn=btn('Start tour',()=>{if(tour>=0){stop();return}tbtn.textContent='Stop tour';const step=()=>{tour=(tour+1)%TOUR.length;show(TOUR[tour],`${tour+1} / ${TOUR.length} · `)};tour=-1;step();tmr=setInterval(step,5500)});
- fbtn=btn('Flow: on',()=>{model.userData.flow.visible=!model.userData.flow.visible;fbtn.textContent='Flow: '+(model.userData.flow.visible?'on':'off')});
- btn('City view',()=>{stop();hide();goalT=new THREE.Vector3(0,0,-4);goalP=new THREE.Vector3(0,42,58)});btn('Reset view',()=>{stop();hide();goalT=goalP=null;O.reset()});
- const sn=document.createElement('div');sn.className='sun';const sl=document.createElement('span');sl.textContent='Sun';slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=1000;slider.value=30;slider.setAttribute('aria-label','Time of day');
- slider.oninput=()=>{auto=false;u=slider.value/1000;abtn.textContent='Auto: off'};abtn=document.createElement('button');abtn.textContent='Auto: on';abtn.onclick=()=>{auto=!auto;abtn.textContent='Auto: '+(auto?'on':'off')};sn.append(sl,slider,abtn);el.append(sn);
+const hide=()=>{act=-1;if(cap)cap.hidden=true;say('onSelect',-1)},
+ stop=()=>{if(tour<0)return;tour=-1;clearInterval(tmr);if(tbtn)tbtn.textContent='Start tour';say('onTour',false)},
+ show=(i,pre)=>{act=i;const l=LABELS[i];goalT=new THREE.Vector3(l[1],Math.max(.5,l[2]*.6),l[3]);goalP=new THREE.Vector3(l[1]*.6,l[2]+4.6,l[3]+10.5);
+  if(cap){cap.textContent='';const h=document.createElement('div');h.className='th';h.textContent=pre+l[0];const p=document.createElement('p');p.textContent=l[7];cap.append(h,p);cap.hidden=false}say('onSelect',i,pre)},
+ startTour=()=>{if(tour>=0){stop();return}if(tbtn)tbtn.textContent='Stop tour';say('onTour',true);const step=()=>{tour=(tour+1)%TOUR.length;show(TOUR[tour],`${tour+1} / ${TOUR.length} · `)};tour=-1;step();tmr=setInterval(step,5500)},
+ toggleFlow=()=>{const f=model.userData.flow;f.visible=!f.visible;if(fbtn)fbtn.textContent='Flow: '+(f.visible?'on':'off');say('onFlow',f.visible);return f.visible},
+ cityView=()=>{stop();hide();goalT=new THREE.Vector3(0,0,-4);goalP=new THREE.Vector3(0,42,58)},
+ reset=()=>{stop();hide();goalT=goalP=null;O.reset()},
+ setAuto=b=>{auto=b;if(abtn)abtn.textContent='Auto: '+(b?'on':'off')};
+if(full){lay=document.createElementNS('http://www.w3.org/2000/svg','svg');lay.setAttribute('class','ov');OV.append(lay);
+ LABELS.forEach((l,i)=>{const t=document.createElement('div');t.className='lb';t.textContent=l[0];t.onclick=()=>{stop();show(i,'')};t.onmouseenter=()=>hv=i;t.onmouseleave=()=>hv=-1;OV.append(t);tags.push(t);const n=document.createElementNS(lay.namespaceURI,'line'),c=document.createElementNS(lay.namespaceURI,'circle');c.setAttribute('r',3);lay.append(n,c);lines.push([n,c])});
  O.addEventListener('start',()=>{goalT=goalP=null;stop()});
  const rc=new THREE.Raycaster(),nd=new THREE.Vector2(),pick=e=>{const r=R.domElement.getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(nd,C);const h=rc.intersectObjects(model.userData.hits)[0];return h?h.object.userData.i:-1};
  let dn=null;const cv=R.domElement;cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
  cv.addEventListener('pointerup',e=>{if(!dn)return;const mv=Math.hypot(e.clientX-dn[0],e.clientY-dn[1]);dn=null;if(mv>5)return;const i=pick(e);stop();if(i>=0)show(i,'');else hide()});
  cv.addEventListener('pointermove',e=>{if(dn)return;hv=pick(e);cv.style.cursor=hv>=0?'pointer':'grab'})}
+if(ui){cap=document.createElement('div');cap.className='tc';cap.hidden=true;el.append(cap);
+ const bar=document.createElement('div');bar.className='vc';el.append(bar);const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;bar.append(b);return b};
+ tbtn=btn('Start tour',startTour);fbtn=btn('Flow: on',toggleFlow);btn('City view',cityView);btn('Reset view',reset);
+ const sn=document.createElement('div');sn.className='sun';const sl=document.createElement('span');sl.textContent='Sun';slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=1000;slider.value=30;slider.setAttribute('aria-label','Time of day');
+ slider.oninput=()=>{setAuto(false);u=slider.value/1000};abtn=document.createElement('button');abtn.textContent='Auto: on';abtn.onclick=()=>setAuto(!auto);sn.append(sl,slider,abtn);el.append(sn)}
 const v=new THREE.Vector3(),clock=new THREE.Clock();let w=1,h=1,raf;
 const px=(x,y,z)=>{v.set(x,y,z).project(C);return[(v.x*.5+.5)*w,(-v.y*.5+.5)*h]};
 const ro=new ResizeObserver(()=>{w=el.clientWidth||1;h=el.clientHeight||1;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()});ro.observe(el);
 (function loop(){raf=requestAnimationFrame(loop);const t=clock.getElapsedTime();
  if(auto){const p=(t/50)%2;u=.03+.94*(p<1?p:2-p);if(slider)slider.value=u*1000}
- world.set(u);world.tick(t);model.userData.tick(t);
+ world.set(u);world.tick(t);model.userData.tick(t);say('onTime',u,auto);
  if(goalT){O.target.lerp(goalT,.05);C.position.lerp(goalP,.05)}O.update();R.render(S,C);
- if(full){el.classList.toggle('far',C.position.distanceTo(O.target)>30);LABELS.forEach((l,i)=>{const a=px(l[1],l[2],l[3]),b=px(l[1]+l[4],l[2]+l[5],l[3]+l[6]),[n,c]=lines[i],on=i===act;
+ if(full){OV.classList.toggle('far',C.position.distanceTo(O.target)>30);LABELS.forEach((l,i)=>{const a=px(l[1],l[2],l[3]),b=px(l[1]+l[4],l[2]+l[5],l[3]+l[6]),[n,c]=lines[i],on=i===act;
   n.setAttribute('x1',a[0]);n.setAttribute('y1',a[1]);n.setAttribute('x2',b[0]);n.setAttribute('y2',b[1]);c.setAttribute('cx',a[0]);c.setAttribute('cy',a[1]);c.setAttribute('r',on||i===hv?6:3);c.style.fill=n.style.stroke=on?'#f4b94a':'';tags[i].classList.toggle('on',on);tags[i].classList.toggle('hv',i===hv);tags[i].style.transform=`translate(${b[0]}px,${b[1]}px) translate(-50%,-100%)`})}})();
-return()=>{clearInterval(tmr);cancelAnimationFrame(raf);ro.disconnect();O.dispose();R.dispose();R.forceContextLoss();el.textContent=''}}
+const dispose=()=>{clearInterval(tmr);cancelAnimationFrame(raf);ro.disconnect();O.dispose();R.dispose();R.forceContextLoss();el.textContent='';if(OV!==el)OV.textContent=''};
+return Object.assign(dispose,{focus:i=>{stop();show(i,'')},tour:startTour,flow:toggleFlow,city:cityView,reset,clear:hide,setSun:x=>{setAuto(false);u=x},auto:setAuto})}

@@ -6,6 +6,7 @@ app.use(express.static(path.join(__dirname,'public'),{index:false}));
 const page=f=>(q,r)=>r.sendFile(path.join(__dirname,'pages',f));
 app.get('/',(q,r,n)=>q.query.adminconsole==='true'?page('admin.html')(q,r,n):page('landing.html')(q,r,n));
 app.get('/admin',page('admin.html'));app.get('/guestbook',page('guestbook.html'));
+app.get('/model',page('model.html'));app.get('/presentation/3d-model',(q,r)=>r.redirect(301,'/model'));
 app.get('/presentation',(q,r)=>r.redirect('/presentation/overview'));app.get('/presentation/:slug',page('presentation.html'));
 // Table is created on first start; RLS on so the public Supabase REST API cannot touch it.
 const init=pool?pool.query(`create table if not exists feedback(id bigserial primary key,name text not null,message text not null,rating int,created_at timestamptz default now());alter table feedback enable row level security;`).catch(e=>console.error('db init:',e.message)):null;
