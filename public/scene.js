@@ -2,8 +2,8 @@ import*as THREE from 'three';import{OrbitControls}from 'three/addons/controls/Or
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.72,metalness:0,...o}),MC={},MA=c=>MC[c]||(MC[c]=M(c));
 const add=(g,geo,c,x,y,z,o)=>{const m=new THREE.Mesh(geo,c.isMaterial?c:o?M(c,o):MA(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m};
 const bx=(g,w,h,d,c,x,y,z,o)=>add(g,new THREE.BoxGeometry(w,h,d),c,x,y+h/2,z,o);
-const cy=(g,r,h,c,x,y,z,o,r2=r)=>add(g,new THREE.CylinderGeometry(r2,r,h,24),c,x,y+h/2,z,o);
-const sp=(g,r,c,x,y,z,o)=>add(g,new THREE.SphereGeometry(r,16,12),c,x,y,z,o);
+const cy=(g,r,h,c,x,y,z,o,r2=r)=>add(g,new THREE.CylinderGeometry(r2,r,h,40),c,x,y+h/2,z,o);
+const sp=(g,r,c,x,y,z,o)=>add(g,new THREE.SphereGeometry(r,32,20),c,x,y,z,o);
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t};
 const plate=(t,bg,fg,s=44)=>tex(256,96,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=`${s}px HB,system-ui,sans-serif`;x.fillText(t,w/2,h/2+2)});
@@ -91,6 +91,11 @@ const st=[[0,0xe8f1f8],[.5,0xe8f1f8],[.62,0xf4b94a],[.8,0xf4b94a],[.9,0x5ee0c0],
 for(let i=0;i<16;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),new THREE.MeshBasicMaterial({color:0xffffff}));flow.add(s);pc.push(s)}
 A.push(t=>{if(!flow.visible)return;pc.forEach((s,i)=>{const u=(t*.04+i/16)%1;s.position.copy(cv.getPointAt(u));let k=0;while(k<st.length-2&&u>st[k+1][0])k++;s.material.color.copy(c1.set(st[k][1]).lerp(c2.set(st[k+1][1]),Math.min(1,Math.max(0,(u-st[k][0])/(st[k+1][0]-st[k][0])))))})});
 LABELS.length&&[[9.6,-1,.9],[10.3,1.8,.8],[9.2,-4.5,1],[10.6,-3,.8]].forEach(([x,z,s])=>{cy(m,.09*s,.5*s,0x6b4a2b,x,0,z);add(m,new THREE.ConeGeometry(.55*s,1.1*s,12),0x2f7a45,x,1*s,z);add(m,new THREE.ConeGeometry(.4*s,.9*s,12),0x2f7a45,x,1.6*s,z)});
+// extra detail: concrete yard, footpaths, school forecourt, people, flag
+bx(m,6.4,.04,4,0xb4bac1,4.6,0,-3);[[-4,9.6],[5.5,6.6]].forEach(([x,l])=>bx(m,l,.04,.8,0xd9d4c8,x,0,1.75));bx(m,3.9,.03,.5,0xe9e6df,-4.2,0,-.75);
+const per=(x,z,c,s=1,ph=0)=>{const p=new THREE.Group();p.position.set(x,0,z);m.add(p);cy(p,.07*s,.3*s,c,0,.05*s,0);sp(p,.07*s,0xf1c9a0,0,.43*s,0);A.push(t=>{p.position.y=Math.abs(Math.sin(t*2.6+ph))*.035})};
+[[-4.7,-.55,0x2f6fd0],[-4.1,-.4,0xe0663f,.85,1],[-3.6,-.62,0x2f7a4a,.9,2],[-3.1,-.45,0xc23a3a,1.1,3],[2.1,-1.6,0xff8a00,1,4],[7,1.2,0x23346b,1,5],[-6.5,1.75,0xf2d34b,.9,6]].forEach(a=>per(...a));
+cy(m,.015,.95,0xcfd4da,-3.1,1.4,-1.3);const fl=new THREE.Group();fl.position.set(-3.1,2.1,-1.3);m.add(fl);[[0xff9933,.19],[0xffffff,.1],[0x138808,.01]].forEach(([c,y])=>bx(fl,.42,.09,.02,c,.21,y,0));A.push(t=>{fl.rotation.y=.18*Math.sin(t*2.4)});
 const hits=LABELS.map((l,i)=>{const h=new THREE.Mesh(new THREE.SphereGeometry(1.05,8,6),new THREE.MeshBasicMaterial({visible:false}));h.position.set(l[1],l[2],l[3]);h.userData.i=i;m.add(h);return h});
 m.userData={flow,hits,tick:t=>A.forEach(f=>f(t))};return m}
 
