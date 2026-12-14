@@ -2,7 +2,11 @@ const express=require('express'),{Pool}=require('pg'),path=require('path');
 const app=express(),seen=new Map();
 const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:3}):null;
 app.set('trust proxy',1);app.use(express.json({limit:'10kb'}));
-app.use(express.static(path.join(__dirname,'public')));
+app.use(express.static(path.join(__dirname,'public'),{index:false}));
+const page=f=>(q,r)=>r.sendFile(path.join(__dirname,'pages',f));
+app.get('/',(q,r,n)=>q.query.adminconsole==='true'?page('admin.html')(q,r,n):page('landing.html')(q,r,n));
+app.get('/admin',page('admin.html'));app.get('/guestbook',page('guestbook.html'));
+app.get('/presentation',(q,r)=>r.redirect('/presentation/overview'));app.get('/presentation/:slug',page('presentation.html'));
 // Table is created on first start; RLS on so the public Supabase REST API cannot touch it.
 const init=pool?pool.query(`create table if not exists feedback(id bigserial primary key,name text not null,message text not null,rating int,created_at timestamptz default now());alter table feedback enable row level security;`).catch(e=>console.error('db init:',e.message)):null;
 app.get('/api/feedback',async(q,r)=>{
@@ -11,10 +15,11 @@ app.get('/api/feedback',async(q,r)=>{
   catch(e){r.status(500).json({error:'Guestbook unavailable'})}
 });
 app.post('/api/feedback',async(q,r)=>{
-  if(!pool)return r.status(503).json({error:'Guestbook not configured'});
-  const n=String(q.body.name||'Guest').trim().slice(0,60)||'Guest',m=String(q.body.message||'').trim().slice(0,500),
-        s=parseInt(q.body.rating),g=s>=1&&s<=5?s:null;
+  const n=String(q.body.name||'').trim().slice(0,60),m=String(q.body.message||'').trim().slice(0,500),g=parseInt(q.body.rating);
+  if(n.length<2)return r.status(400).json({error:'Please enter your name'});
+  if(!(g>=1&&g<=5))return r.status(400).json({error:'Please choose a rating from 1 to 5'});
   if(m.length<2)return r.status(400).json({error:'Please write a message'});
+  if(!pool)return r.status(503).json({error:'Guestbook not configured'});
   if(Date.now()-(seen.get(q.ip)||0)<15000)return r.status(429).json({error:'Please wait a few seconds'});
   seen.set(q.ip,Date.now());
   try{await init;await pool.query('insert into feedback(name,message,rating) values($1,$2,$3)',[n,m,g]);r.json({ok:true})}

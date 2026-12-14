@@ -1,0 +1,4 @@
+const $=s=>document.querySelector(s);
+$('#steps').innerHTML=[['City','Households and businesses generate mixed waste'],['Landfill',"Today's default: dumping, as at Deonar"],['Recycle bins','Green, blue, red bins: recyclables stay in recycling'],['Pyrolysis plant','Sort, shred, then crack at 400–550°C without oxygen'],['Three vials','Pyrolysis oil, pyrolysis gas and char'],['Fuel and uses','Refined diesel, community gas, carbon filler (future)']].map((x,i)=>`<div class="st"><i>${i+1}</i><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('');
+$('#idx').innerHTML=SLIDES.map((s,i)=>`<a class="ix" href="/presentation/${s.id}"><span>${String(i+1).padStart(2,'0')}</span><div>${s.n}</div><small>${s.k.replace(/&amp;/g,'&')}</small></a>`).join('');
+document.fonts.load('62px HB').catch(()=>{}).then(()=>import('/scene.js')).then(m=>m.mountViewer($('#hero3d'),false)).catch(()=>{$('#hero3d').textContent='3D view needs WebGL.'});
