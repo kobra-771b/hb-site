@@ -43,7 +43,7 @@ export const LABELS=[
 ['Fuel Storage',33.3,.8,2.4,-8,5,8,'Pyrolysis oil is held in bunded tanks before refining or sale.'],
 ['Refined Fuel',29.7,.6,2.6,-6,3,7,'Distillation and hydrotreating turn raw pyrolysis oil into diesel-range fuel, tankered out to the city.']];
 export const TOUR=LABELS.map((l,i)=>i);
-(window.CFG?.labels||[]).forEach((o,i)=>{if(o&&LABELS[i]){if(o.t)LABELS[i][0]=o.t;if(o.d)LABELS[i][7]=o.d}});
+export const LABEL_IDS=LABELS.map(l=>l[0]);(window.CFG?.labels||[]).forEach((o,i)=>{if(o&&o.k===LABEL_IDS[i]&&LABELS[i]){if(o.t)LABELS[i][0]=o.t;if(o.d)LABELS[i][7]=o.d}});
 export function buildModel(){seed=7;const m=new THREE.Group(),A=[],g=new THREE.Group(),flow=new THREE.Group(),WH=M(0xeef1f3,{roughness:.4,metalness:.2}),FM=M(0x5f6b76,{transparent:true,opacity:.4}),FIRE=M(0xff7a1a,{emissive:0xff6a00,emissiveIntensity:2.2});g.position.set(30,0,0);flow.position.set(30,0,0);m.add(g,flow);
  const fence=(x0,z0,x1,z1)=>{const n=Math.round(Math.hypot(x1-x0,z1-z0)/1.1);bx(g,Math.abs(x1-x0)||.03,.42,Math.abs(z1-z0)||.03,FM,(x0+x1)/2,0,(z0+z1)/2).castShadow=false;for(let i=0;i<=n;i++)cy(g,.02,.5,0x59636e,x0+(x1-x0)*i/n,0,z0+(z1-z0)*i/n)};
  fence(-5,-5,5,-5);fence(5,-5,5,5);fence(-5,-5,-5,5);fence(-2.4,5,5,5);fence(-5,5,-4.4,5);

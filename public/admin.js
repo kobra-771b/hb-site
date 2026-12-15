@@ -9,7 +9,7 @@
  show((await fetch('/api/slide').then(r=>r.json()).catch(()=>({i:0}))).i);new EventSource('/api/events').onmessage=e=>show(JSON.parse(e.data).i);
  // ---- everything else: stored in one config document ----
  const C=window.CFG;['viewer','theme','text'].forEach(k=>C[k]??={});C.hide??=[];C.labels??=[];
- const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),{LABELS}=await import('/scene.js'),fb=await fetch('/api/feedback').then(r=>r.json()).catch(()=>[]),
+ const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),{LABELS,LABEL_IDS}=await import('/scene.js'),fb=await fetch('/api/feedback').then(r=>r.json()).catch(()=>[]),
  NUM=[['exposure','Exposure',1,.3,2,.05],['fog','Fog density',1,0,3,.1],['startSun','Start time of day (0 to 1)',.03,0,1,.01],['sunSecs','Seconds per sun cycle',50,10,300,5],['unfoldSecs','City unfold seconds',7,2,30,1],['cineSecs','Cinematic flythrough seconds',34,10,120,2]],
  CHK=[['autoSun','Sun moves automatically'],['unfold','Unfold the city when the model loads']],
  HIDE=[['#hero3d','Home: 3D preview'],['.tiles','Home: key figures'],['#steps','Home: how it works'],['#idx','Home: presentation index'],['.teamc','Home: team'],['.credit','Credit line'],['#fb','Presentation: feedback button'],['.glance','Slides: figure tiles'],['.take','Slides: takeaway line'],['.dock .tl','Model: time slider'],['#chips','Model: station chips'],['.read','Model: clock']],
@@ -26,7 +26,7 @@
  gl=()=>{$('#gb').innerHTML=fb.map(x=>`<div class="tr"><small>${E(x.name)} · ${x.rating||'-'}/5</small><b>${E(x.message)}</b><button class="pill" data-g="${x.id}">Delete</button></div>`).join('')||'<p>No entries yet.</p>'},
  raw=()=>$('#raw').value=JSON.stringify(C,null,1),
  collect=()=>{document.querySelectorAll('[data-v]').forEach(i=>{if(i.value!=='')C.viewer[i.dataset.v]=+i.value});document.querySelectorAll('[data-c]').forEach(i=>C.viewer[i.dataset.c]=i.checked);
-  C.labels=LABELS.map((l,i)=>({t:$(`[data-t="${i}"]`).value,d:$(`[data-d="${i}"]`).value}));
+  C.labels=LABELS.map((l,i)=>({k:LABEL_IDS[i],t:$(`[data-t="${i}"]`).value,d:$(`[data-d="${i}"]`).value}));
   document.querySelectorAll('[data-th]').forEach(i=>{i.value===DEF[i.dataset.th]?delete C.theme[i.dataset.th]:C.theme[i.dataset.th]=i.value});
   C.hide=[...document.querySelectorAll('[data-h]')].filter(i=>!i.checked).map(i=>i.dataset.h)},
  put=async d=>{$('#sm').textContent='Saving…';const r=await fetch('/api/config',{method:'PUT',headers:H,body:JSON.stringify(d)}).catch(()=>({ok:false}));$('#sm').textContent=r.ok?'Saved. Open pages update by themselves.':'Could not save. Check the connection and try again.';return r.ok};
