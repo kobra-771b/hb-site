@@ -145,3 +145,6 @@ body.cine::before,body.cine::after{content:"";position:fixed;left:0;right:0;heig
 /* admin remote */
 #vw button{font-size:18px;padding:16px 0;flex:1}#vw button.on{outline:3px solid #fff}#mr .ab button{font-size:16px;padding:14px 0;flex:1}#mr .lk{margin-top:8px}#mr .pill{font-size:14px}
 #pad{height:min(40vh,260px);border:2px dashed var(--aq);border-radius:16px;display:grid;place-items:center;color:var(--mute);touch-action:none;text-align:center;padding:10px;user-select:none;margin:8px 0}
+
+/* city view: no floating labels */
+.lb,.ov,.ovl{display:none!important}
