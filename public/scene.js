@@ -114,12 +114,20 @@ const sun=new THREE.Mesh(new THREE.SphereGeometry(6,20,14),new THREE.MeshBasicMa
 const hemi=new THREE.HemisphereLight(0xcfe6ff,0x2b3a2a,.9),key=new THREE.DirectionalLight(0xfff1dc,2.4),rim=new THREE.DirectionalLight(0x6db7ff,.6);key.castShadow=true;key.shadow.mapSize.set(full?4096:2048,full?4096:2048);key.shadow.bias=-.0005;key.shadow.normalBias=.04;Object.assign(key.shadow.camera,{left:-38,right:38,top:38,bottom:-38,far:150});rim.position.set(-6,6,-10);S.add(hemi,key,rim);S.fog=new THREE.FogExp2(0xbfe4ff,.0095*(VW.fog??1));
 // ground, cells, roads
 const gd=new THREE.Mesh(new THREE.PlaneGeometry(600,600),gm(120,120));gd.rotation.x=-Math.PI/2;gd.position.y=-.07;gd.receiveShadow=true;W.add(gd);
-const RX=[-30,-19.5,-9.5,1.5,12,22.5,33],RZ=[-24,-15.6,-7.2,3.6,12,20.4],pal=[0xe8ecf1,0xd8c7a8,0xb9c9d9,0xc9b1a0,0xa9b8c4,0xf0e0c0,0x9fb1c8],cls=[[1.4,.7],[2.4,1.2],[4,2]],inst=[[],[],[]],trees=[];
-for(let a=0;a<6;a++)for(let b=0;b<5;b++){const x0=RX[a],x1=RX[a+1],z0=RZ[b],z1=RZ[b+1],cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0-1.2,d=z1-z0-1.2;
- if(x0>=-9.5&&x1<=12&&z0>=-7.2&&z1<=3.6)continue;
- const park=x0===12&&z0===3.6,near=z0>=3.6&&z1<=20.4&&x0>=-19.5&&x1<=22.5,flank=z0>=-7.2&&z1<=3.6;wb(w,.06,d,park?gm(5,4):0xaab0b8,cx,-.06,cz);
- for(let x=x0+1.9;x<=x1-1.9;x+=2.1)for(let z=z0+1.9;z<=z1-1.9;z+=2.1){if(park||rnd()<.14)continue;const dd=Math.hypot((x-18)/20,(z+13)/15),r=rnd(),k=near||flank?0:dd<.5?2:dd<.95?1:0,hs=k==2?1.4+(1-dd/.5)*2.2+r*.6:k==1?.9+r*.7:near||flank?.7+r*.5:.8+r*.6,px=x+(rnd()-.5)*.3,pz=z+(rnd()-.5)*.3;inst[k].push([px,pz,.85+rnd()*.4,pal[Math.floor(rnd()*7)],hs,Math.hypot(px-1.5,pz+2)/42])}
- if(park)for(let i=0;i<16;i++){const x=x0+1.6+rnd()*(w-2),z=z0+1.6+rnd()*(d-2);if(Math.hypot(x-cx,z-cz)>3.1)trees.push([x,z,.9+rnd()*.5])}}
+ const RX=[-30,-19.5,-9.5,1.5,12,22.5,33],RZ=[-24,-15.6,-7.2,3.6,12,20.4],cls=[[1.2,.7],[2.4,1.2],[4,2],[5,3]],inst=[[],[],[],[]],trees=[],HC=[0xf2e6d0,0xe8d2b0,0xd9b99b,0xf4efe4,0xc9d6c0,0xe6c8c0,0xeadfc8],AC=[0xd8a07c,0xe6d8b8,0xc7b8a8,0xb9c6d2,0xe0b58f],OC=[0xdfe9f2,0xcfe0ee,0xbcd3e6,0xd5e6e2],LM={'1,3':'school','5,2':'school','2,1':'school','0,1':'hosp','3,3':'market'},rr=a=>a[Math.floor(rnd()*a.length)],lawn=gm(5,4);
+ // landmark buildings: schools, hospital, market
+ const LMK={school:(x,z)=>{[[3.4,.9,0,-.9],[.9,1.8,-1.25,.4]].forEach(([w,d,dx,dz])=>{bx(W,w,.8,d,0xe8b84a,x+dx,0,z+dz);bx(W,w+.1,.08,d+.1,0xa8382d,x+dx,.8,z+dz)});for(let i=0;i<6;i++)bx(W,.34,.26,.02,0x6fb4d8,x-1.4+i*.55,.34,z-1.35);bx(W,1.7,.02,1.4,0x4f9a58,x+.9,0,z+.5);bx(W,1.5,.01,.03,0xffffff,x+.9,.02,z+.5);cy(W,.015,1,0xcfd4da,x+1.6,0,z-.9);[[0xff9933,.79],[0xffffff,.7],[0x138808,.61]].forEach(([c,y])=>bx(W,.3,.09,.02,c,x+1.75,y,z-.9))},
+  hosp:(x,z)=>{bx(W,2.8,1.7,1.3,0xf1f3f6,x,0,z);bx(W,.95,.5,.9,0xf1f3f6,x,1.7,z);for(let f=0;f<2;f++)for(let i=0;i<7;i++)bx(W,.28,.22,.02,0x7ab8dd,x-1.2+i*.4,.25+f*.5,z+.66);bx(W,.62,.15,.02,0xd23a3a,x,1.2,z+.67);bx(W,.15,.62,.02,0xd23a3a,x,.96,z+.67)},
+  market:(x,z)=>{bx(W,4.2,.04,3,0xc9c2b4,x,0,z);[0xd9433a,0x2f7fd0,0xe8b83a,0x3aa05a,0xc94f9c,0xe0793a].forEach((c,i)=>{const px=x-1.6+(i%3)*1.6,pz=z-.7+Math.floor(i/3)*1.5;bx(W,1.1,.45,.7,0xe9e2d3,px,.04,pz);bx(W,1.3,.05,.9,c,px,.62,pz);[[-.6,-.4],[.6,-.4],[-.6,.4],[.6,.4]].forEach(([a,b])=>bx(W,.04,.58,.04,0x59636e,px+a,.04,pz+b))})}};
+ for(let a=0;a<6;a++)for(let b=0;b<5;b++){const x0=RX[a],x1=RX[a+1],z0=RZ[b],z1=RZ[b+1],cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0-1.2,d=z1-z0-1.2;
+  if(x0>=-9.5&&x1<=12&&z0>=-7.2&&z1<=3.6)continue;
+  const park=x0===12&&z0===3.6,lm=LM[a+','+b],near=z0>=3.6&&z1<=20.4&&x0>=-19.5&&x1<=22.5,flank=z0>=-7.2&&z1<=3.6,d0=Math.hypot((cx-18)/20,(cz+13)/15);
+  wb(w,.06,d,park||lm||d0>.65?lawn:0xb7bcc2,cx,-.06,cz);
+  if(lm){LMK[lm](cx,cz);continue}
+  for(let x=x0+1.9;x<=x1-1.9;x+=2.1)for(let z=z0+1.9;z<=z1-1.9;z+=2.1){if(park||rnd()<.06)continue;const dd=Math.hypot((x-18)/20,(z+13)/15),r=rnd(),k=near||flank?((a+b)%3===0?1:0):dd<.42?3:dd<.65?2:dd<.95?1:0,hs=k==3?.9+(1-dd/.42)*1.6+r*.4:k==2?1+(1-dd/.65)*.8+r*.4:k==1?.9+r*.6:.85+r*.35,px=x+(rnd()-.5)*.3,pz=z+(rnd()-.5)*.3;inst[k].push([px,pz,.85+rnd()*.4,rr(k==0?HC:k==1?AC:OC),hs,Math.hypot(px-1.5,pz+2)/42])}
+  if(park)for(let i=0;i<16;i++){const x=x0+1.6+rnd()*(w-2),z=z0+1.6+rnd()*(d-2);if(Math.hypot(x-cx,z-cz)>3.1)trees.push([x,z,.9+rnd()*.5])}}
+ // security fence round the plant compound
+ const fen=(x0,z0,x1,z1)=>{const n=Math.round(Math.hypot(x1-x0,z1-z0)/.4);for(let i=0;i<=n;i++)cy(W,.012,.35,0x59636e,x0+(x1-x0)*i/n,0,z0+(z1-z0)*i/n);bx(W,Math.abs(x1-x0)||.02,.015,Math.abs(z1-z0)||.02,0x7a848e,(x0+x1)/2,.3,(z0+z1)/2)};fen(1.4,-5,7.8,-5);fen(7.8,-5,7.8,-1);fen(1.4,-5,1.4,-1);
 wb(20.4,.06,9.6,gm(8,4),1.5,-.06,-1.8);
 const pond=new THREE.Mesh(new THREE.CircleGeometry(2.4,32),M(0x3b8fd0,{roughness:.04,metalness:.85,transparent:true,opacity:.9}));pond.rotation.x=-Math.PI/2;pond.position.set(17.25,.03,7.8);W.add(pond);
 const road=(hor,len,x,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(hor?len:1.2,.03,hor?1.2:len),M(0xffffff,{map:dash(hor,len),roughness:.9}));q.position.set(x,hor?.015:.019,z);q.receiveShadow=true;W.add(q)};
@@ -130,8 +138,9 @@ wb(70,.2,1.2,0x8a929c,0,3,-7.2);for(let x=-35;x<=35;x+=5){wb(.4,3,.4,0x6f7882,x,
 const tr=new THREE.Group();for(let i=0;i<3;i++){const c=new THREE.Group();[[1.9,.65,.75,0xf2f6fa,0,0],[1.92,.12,.77,0x2f80d6,0,.18],[1.7,.2,.78,0x1a2a3a,0,.36]].forEach(([w,h,d,col,x,y])=>{const q=bx(c,w,h,d,col,x,y,0);q.castShadow=false});c.position.x=-i*2.05;tr.add(c)}tr.position.set(0,3.2,-7.2);S.add(tr);A.push(t=>{tr.position.x=((t*4.5)%80)-40});
 // buildings (instanced, windows glow as the sun drops)
 const bms=[];inst.forEach((L,k)=>{if(!L.length)return;const[h,rows]=cls[k],g=new THREE.BoxGeometry(1.2,h,1.2);g.translate(0,h/2,0);
- const sd=new THREE.MeshStandardMaterial({color:0xffffff,map:facade(false,rows),emissiveMap:facade(true,rows),emissive:0xffd98a,emissiveIntensity:0,roughness:.3,metalness:.35}),rf=M(0xdfe3e8);bms.push(sd);
+ const sd=new THREE.MeshStandardMaterial({color:0xffffff,map:facade(false,rows),emissiveMap:facade(true,rows),emissive:0xffd98a,emissiveIntensity:0,roughness:k>2?.1:k?.4:.85,metalness:k>2?.7:k?.2:0}),rf=M(0xdfe3e8);bms.push(sd);
  const im=new THREE.InstancedMesh(g,[sd,sd,rf,rf,sd,sd],L.length);L.forEach(([x,z,s,c,hs,dl],i)=>{IL.push([im,i,x,z,s,hs,dl]);dm.position.set(x,0,z);dm.scale.set(s,hs,s);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);im.setColorAt(i,new THREE.Color(c))});im.receiveShadow=true;W.add(im)});
+ {const rg=new THREE.ConeGeometry(.92,.5,4),L=inst[0],rc=[0xa8452f,0x8a3b2b,0x5b6470,0x6b4a3a,0xb85c3a];rg.rotateY(Math.PI/4);rg.translate(0,.25,0);const hr=new THREE.InstancedMesh(rg,M(0xffffff),L.length);L.forEach(([x,z,s,c,hs],i)=>{dm.position.set(x,1.2*hs,z);dm.scale.set(s,s,s);dm.updateMatrix();hr.setMatrixAt(i,dm.matrix);hr.setColorAt(i,new THREE.Color(rc[i%5]))});hr.castShadow=hr.receiveShadow=true;W.add(hr)}
 // street trees + park trees (instanced)
 for(const z of RZ)for(let x=-33;x<=35;x+=3){if(x>-9&&x<12&&(Math.abs(z-3.6)<.1||Math.abs(z+7.2)<.1))continue;trees.push([x,z+.95,.8+rnd()*.4])}
 for(const x of RX)for(let z=-24;z<=21;z+=3){if(Math.abs(x-1.5)<.1&&z>-7&&z<4)continue;if(x===-9.5&&z>-7&&z<4)continue;trees.push([x+.95,z,.8+rnd()*.4])}
@@ -151,7 +160,7 @@ A.push(t=>cl.forEach((g,i)=>{g.position.x=((g.userData.x0??=g.position.x)+t*(.8+
 const hm=new THREE.MeshBasicMaterial({color:0x4f7f72,fog:false,toneMapped:false}),hg=new THREE.SphereGeometry(1,14,8);for(let i=0;i<30;i++){const a=i/30*6.283+rnd()*.2,q=new THREE.Mesh(hg,hm);q.position.set(Math.cos(a)*(215+rnd()*25),-6,Math.sin(a)*(215+rnd()*25));q.scale.set(30+rnd()*34,12+rnd()*18,26);S.add(q)}
 const stg=new THREE.BufferGeometry(),sa=[];for(let i=0;i<260;i++){const a=rnd()*6.283,b=.12+rnd()*1.3;sa.push(Math.cos(a)*Math.cos(b)*280,Math.sin(b)*280,Math.sin(a)*Math.cos(b)*280)}stg.setAttribute('position',new THREE.Float32BufferAttribute(sa,3));const stm=new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,fog:false,depthWrite:false,toneMapped:false});S.add(new THREE.Points(stg,stm));
 return{tick:t=>A.forEach(f=>f(t)),env(R){PM??=new THREE.PMREMGenerator(R);ET?.dispose();ET=PM.fromScene(ES,0,1,400);S.environment=ET.texture;S.environmentIntensity=1.1},
- unfold(v){const ms=new Set();IL.forEach(([im,i,x,z,s,hs,dl])=>{const p=Math.min(1,Math.max(0,(v*1.7-dl)/.7)),e=1-Math.pow(1-p,3);dm.position.set(x,0,z);dm.scale.set(s,Math.max(.001,hs*e),s);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);ms.add(im)});ms.forEach(m=>m.instanceMatrix.needsUpdate=true)},set(u){const e=Math.sin(Math.PI*u),az=-Math.cos(Math.PI*u),q=Math.sqrt(e);
+ unfold(){},set(u){const e=Math.sin(Math.PI*u),az=-Math.cos(Math.PI*u),q=Math.sqrt(e);
  sk.top.value.copy(lerpC(0x1f2f5a,0x2f86e0,e));sk.hor.value.copy(lerpC(0xff9566,0xbfe4ff,q));S.fog.color.copy(sk.hor.value);hm.color.copy(lerpC(0x1b2a3a,0x4f7f72,e)).lerp(sk.hor.value,.5);stm.opacity=Math.max(0,1-e*3.2);
  sun.position.set(az*140,e*22+3,-170);halo.position.copy(sun.position);esun.position.copy(sun.position);halo.scale.setScalar(70+60*(1-e));halo.material.opacity=.5+.5*(1-e*.6);sun.material.color.copy(lerpC(0xffb060,0xfff6d8,q));
  key.position.set(az*26,8+30*e,18);key.intensity=.6+2*e;key.color.copy(lerpC(0xffa56b,0xfff4e0,q));hemi.intensity=.35+.65*e;hemi.color.copy(lerpC(0x7a86b8,0xcfe6ff,e));rim.intensity=.3+.4*e;
@@ -161,9 +170,9 @@ export function mountViewer(el,full,opts={}){
 const OV=opts.overlay||el,ui=full&&opts.ui!==false,say=(k,...a)=>opts[k]&&opts[k](...a);
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12*(window.CFG?.viewer?.exposure??1);el.append(R.domElement);
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(38,1,.1,700),home=full?[0,6,17]:[0,9,25];C.position.set(...home);
-const world=buildWorld(S,full),model=buildModel(),rt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}),cp=new EffectComposer(R,rt),bl=new UnrealBloomPass(new THREE.Vector2(1,1),.35,.6,1.1);cp.addPass(new RenderPass(S,C));cp.addPass(bl);cp.addPass(new OutputPass());world.unfold(window.CFG?.viewer?.unfold===false?1:0);S.add(model);
+const world=buildWorld(S,full),model=buildModel(),rt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}),cp=new EffectComposer(R,rt),bl=new UnrealBloomPass(new THREE.Vector2(1,1),.35,.6,1.1);cp.addPass(new RenderPass(S,C));cp.addPass(bl);cp.addPass(new OutputPass());S.add(model);model.userData.flow.visible=false;
 const O=new OrbitControls(C,R.domElement);O.target.set(0,full?2.2:2,-2);O.enableDamping=true;O.enablePan=full;O.screenSpacePanning=false;O.minDistance=5;O.maxDistance=100;O.maxPolarAngle=1.5;O.autoRotate=!full;O.autoRotateSpeed=1.2;O.enableZoom=full;O.update();O.saveState();
-let tags=[],lines=[],lay,cap,tbtn,fbtn,abtn,slider,tour=-1,tmr,goalT,goalP,act=-1,hv=-1,VW=window.CFG?.viewer||{},auto=VW.autoSun!==false,u=VW.startSun??.03,cin=null,Us=VW.unfold===false?-1:0,ue=-9;
+let tags=[],lines=[],lay,cap,tbtn,fbtn,abtn,slider,tour=-1,tmr,goalT,goalP,act=-1,hv=-1,VW=window.CFG?.viewer||{},auto=VW.autoSun!==false,u=VW.startSun??.03,cin=null,Us=-1,ue=-9;
 const hide=()=>{act=-1;if(cap)cap.hidden=true;say('onSelect',-1)},
  stop=()=>{if(tour<0)return;tour=-1;clearInterval(tmr);if(tbtn)tbtn.textContent='Start tour';say('onTour',false)},
  show=(i,pre)=>{act=i;const l=LABELS[i];goalT=new THREE.Vector3(l[1],Math.max(.5,l[2]*.6),l[3]);goalP=new THREE.Vector3(l[1]*.6,l[2]+4.6,l[3]+10.5);
@@ -184,7 +193,7 @@ if(full){lay=document.createElementNS('http://www.w3.org/2000/svg','svg');lay.se
  cv.addEventListener('pointermove',e=>{if(dn)return;hv=pick(e);cv.style.cursor=hv>=0?'pointer':'grab'})}
 if(ui){cap=document.createElement('div');cap.className='tc';cap.hidden=true;el.append(cap);
  const bar=document.createElement('div');bar.className='vc';el.append(bar);const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;bar.append(b);return b};
- tbtn=btn('Start tour',startTour);fbtn=btn('Flow: on',toggleFlow);btn('City view',cityView);btn('Reset view',reset);
+ tbtn=btn('Start tour',startTour);fbtn=btn('Flow: off',toggleFlow);btn('City view',cityView);btn('Reset view',reset);
  const sn=document.createElement('div');sn.className='sun';const sl=document.createElement('span');sl.textContent='Sun';slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=1000;slider.value=30;slider.setAttribute('aria-label','Time of day');
  slider.oninput=()=>{setAuto(false);u=slider.value/1000};abtn=document.createElement('button');abtn.textContent='Auto: on';abtn.onclick=()=>setAuto(!auto);sn.append(sl,slider,abtn);el.append(sn)}
 const v=new THREE.Vector3(),clock=new THREE.Clock();let w=1,h=1,raf;
