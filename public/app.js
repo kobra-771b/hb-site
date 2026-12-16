@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),st=$('#stage'),N=SLIDES.length;let cur=-1;
-st.innerHTML=SLIDES.map((s,i)=>`<article class="slide" id="s${i}" aria-label="Slide ${i+1}: ${s.n}"><div class="kick">${s.k}</div>${i?`<h2>${s.h}</h2>`:`<h1>${s.h}</h1>`}<p class="sub">${s.s||''}</p>${s.g?`<div class="glance">${s.g.map(x=>`<div class="gt"><div class="gv">${x[0]}</div><div class="gl">${x[1]}</div></div>`).join('')}</div>`:''}<div class="sb${s.b.includes('v3d full')?' fill':''}">${s.b}</div>${s.t?`<p class="take">${s.t}</p>`:''}</article>`).join('');
+st.innerHTML=SLIDES.map((s,i)=>`<article class="slide" id="s${i}" aria-label="Slide ${i+1}: ${s.n}"><div class="kick">${s.k}</div>${i?`<h2>${s.h}</h2>`:`<h1>${s.h}</h1>`}<p class="sub">${s.s}</p>${s.g?`<div class="glance">${s.g.map(x=>`<div class="gt"><div class="gv">${x[0]}</div><div class="gl">${x[1]}</div></div>`).join('')}</div>`:''}<div class="sb${s.b.includes('v3d full')?' fill':''}">${s.b}</div>${s.t?`<p class="take">${s.t}</p>`:''}</article>`).join('');
 $('#list').innerHTML=SLIDES.map((s,i)=>`<li data-i="${i}">${i+1}. ${s.n}</li>`).join('');
 const idx=()=>{const m=location.pathname.match(/\/presentation\/([^/]+)/),i=m?SLIDES.findIndex(s=>s.id===decodeURIComponent(m[1])):-1;return i<0?0:i};
 function go(i){i=Math.max(0,Math.min(N-1,i));if(i===cur)return;const o=$('#s'+cur),n=$('#s'+i);
