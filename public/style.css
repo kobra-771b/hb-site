@@ -153,3 +153,23 @@ body.cine .vig{background:radial-gradient(ellipse at center,transparent 36%,rgba
 @keyframes ilnudge{0%,100%{transform:translateX(-6px)}50%{transform:translateX(8px)}}
 @keyframes ilboxheat{0%,25%{stroke:rgba(255,255,255,.35)}45%,80%{stroke:rgba(255,120,60,.95)}100%{stroke:rgba(255,255,255,.35)}}
 @media(prefers-reduced-motion:reduce){.il .an,.il .k{animation:none!important}.il .mv{display:none}}
+.g.rev>div:first-child{order:2}
+@keyframes ilin{0%{transform:translate(0,-30px);opacity:0}12%{opacity:1}55%{transform:translate(var(--dx),70px);opacity:1}70%,100%{transform:translate(var(--dx),118px) scale(.5);opacity:0}}
+@keyframes ilout{0%{transform:translate(0,-30px);opacity:0}12%{opacity:1}40%{transform:translate(0,52px)}55%{transform:translate(calc(var(--dx)*.6),30px) rotate(25deg)}100%{transform:translate(calc(var(--dx)*1.6),120px) rotate(100deg);opacity:0}}
+@keyframes ilreject{0%{transform:translateX(-30px)}55%{transform:translateX(216px)}68%{transform:translateX(232px) translateY(24px) rotate(35deg)}100%{transform:translateX(250px) translateY(104px) rotate(120deg);opacity:0}}
+@keyframes ilpuff{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+@keyframes ilgrow{0%{transform:scaleY(.02)}30%,88%{transform:scaleY(1)}100%{transform:scaleY(.02)}}
+@keyframes ilhist{0%,100%{transform:scaleY(.82)}50%{transform:scaleY(1.1)}}
+@keyframes ilswing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes ilcoin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.06)}}
+@keyframes ilstamp{0%,38%{transform:translateY(-70px)}46%,54%{transform:translateY(0)}66%,100%{transform:translateY(-70px)}}
+@keyframes ilmark{0%,46%{opacity:0;transform:rotate(-12deg) scale(1.8)}52%,90%{opacity:1;transform:rotate(-12deg) scale(1)}100%{opacity:0;transform:rotate(-12deg) scale(1)}}
+@keyframes ildraw{0%{stroke-dashoffset:34;opacity:1}12%,88%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ilneedle{0%,100%{transform:rotate(-65deg)}30%{transform:rotate(-25deg)}52%{transform:rotate(52deg)}62%{transform:rotate(40deg)}80%{transform:rotate(-45deg)}}
+@keyframes ilvent{0%,45%{opacity:0;transform:translateY(0) scale(.4)}55%{opacity:.9}100%{opacity:0;transform:translateY(-60px) scale(2)}}
+@keyframes ilvalve{0%,50%{transform:translateY(0)}56%,66%{transform:translateY(-9px)}74%,100%{transform:translateY(0)}}
+@keyframes ilrise{0%{opacity:0;transform:translateY(0)}30%{opacity:.9}100%{opacity:0;transform:translateY(-46px)}}
+@keyframes ilsweepx{0%,100%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+@keyframes ilpulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes ilmer{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.08)}}
+.slide .g .pts li{font-size:clamp(20px,min(2.5vw,4.4vh),40px)}.slide .g .pts{gap:clamp(12px,2.4vh,26px)}
